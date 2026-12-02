@@ -18,7 +18,7 @@ Imagine looking at **41 different cryptocurrencies** and trying to figure out wh
 
 ## 📖 Simple Definitions of the Tools Used
 
-| Term | What It Means (No Jargon!) |
+| Term | What It Means  |
 | :--- | :--- |
 | ⚖️ **Scaling (`StandardScaler`)** | Putting big yearly price jumps and small daily price changes on the **same fair scale** so one huge number doesn't drown out the rest. |
 | 🧩 **Clustering (`K-Means`)** | Automatically sorting the 41 coins into **groups (clusters)** of coins that behave similarly. |
