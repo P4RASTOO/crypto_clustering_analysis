@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crypto Clustering & PCA Analysis (K-Means + Dimensionality Reduction)</title>
+  <style>
+    :root {
+      --bg: #0c1021;
+      --surface: #151b33;
+      --surface-2: #1d2647;
+      --border: #2b3763;
+      --text: #f3f5ff;
+      --muted: #9aa5ce;
+      --violet: #8b5cf6;
+      --amber: #f59e0b;
+      --cyan: #22d3ee;
+      --emerald: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, #131a36 0%, #1f193d 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 2.25rem 0;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+    .pill {
+      display: inline-block;
+      background: rgba(139, 92, 246, 0.18);
+      color: #c4b5fd;
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 0.65rem;
+    }
+    h1 { font-size: 2rem; margin-bottom: 0.45rem; }
+    .subtitle { color: var(--muted); max-width: 820px; }
+    section { padding: 2.2rem 0; border-bottom: 1px solid var(--border); }
+    h2 { font-size: 1.4rem; margin-bottom: 0.3rem; }
+    .desc { color: var(--muted); margin-bottom: 1.35rem; font-size: 0.94rem; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.4rem;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+    }
+    .kpi-label { font-size: 0.76rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.05em; }
+    .kpi-val { font-size: 1.5rem; font-weight: 700; margin: 0.2rem 0; color: var(--cyan); }
+    .kpi-sub { font-size: 0.82rem; color: var(--emerald); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1.4rem;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .group { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+    .chip {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--violet);
+      color: #ffffff;
+      border-color: var(--violet);
+      font-weight: 600;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 1.25rem;
+    }
+    canvas {
+      width: 100%;
+      height: 280px;
+      display: block;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 0.68rem 0.75rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-2); color: #c4b5fd; }
+    .badge {
+      display: inline-block;
+      padding: 0.14rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(34, 211, 238, 0.15);
+      color: var(--cyan);
+    }
+    footer { padding: 2rem 0; text-align: center; color: var(--muted); font-size: 0.86rem; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <span class="pill">Scikit-Learn • StandardScaler • K-Means • PCA • hvPlot</span>
+      <h1>Cryptocurrency Clustering &amp; PCA Optimization</h1>
+      <p class="subtitle">
+        Unsupervised clustering across 41 cryptocurrencies using multi-timeframe price changes, comparing K-Means on scaled features against 3-component Principal Component Analysis (PCA).
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <h2>Model &amp; Dimensionality Reduction Summary</h2>
+      <p class="desc">Key outputs from <code>notebooks/crypto_clustering.ipynb</code> across <code>crypto_market_data.csv</code>.</p>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Coins &amp; Timeframe Features</div>
+          <div class="kpi-val">41 Coins / 7d–1y</div>
+          <div class="kpi-sub">Normalized via StandardScaler</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Optimal Clusters (Original)</div>
+          <div class="kpi-val">k = 4</div>
+          <div class="kpi-sub">Elbow curve inflection at 4</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">PCA Explained Variance (3 PCs)</div>
+          <div class="kpi-val">~89.5%</div>
+          <div class="kpi-sub">PC1 37.2% + PC2 34.7% + PC3 17.6%</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Optimal Clusters (PCA)</div>
+          <div class="kpi-val">k = 4 (Same)</div>
+          <div class="kpi-sub">Comparable clusters with fewer features</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div class="group">
+            <span style="font-size:0.86rem; color:var(--muted);">View Space:</span>
+            <button class="chip active" data-space="both" onclick="setSpace('both', this)">Original vs. PCA</button>
+            <button class="chip" data-space="orig" onclick="setSpace('orig', this)">24h vs. 7d Scaled</button>
+            <button class="chip" data-space="pca" onclick="setSpace('pca', this)">PC1 vs. PC2</button>
+          </div>
+          <div class="group">
+            <span style="font-size:0.86rem; color:var(--muted);">Filter Cluster:</span>
+            <button class="chip active" data-cl="all" onclick="setCluster('all', this)">All (0–3)</button>
+            <button class="chip" data-cl="0" onclick="setCluster('0', this)">Cluster 0</button>
+            <button class="chip" data-cl="2" onclick="setCluster('2', this)">Cluster 2</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <h3 style="font-size:1rem; margin-bottom:0.5rem;">Cluster Scatter (<span id="scatter-title">PC1 vs. PC2 / 24h vs. 7d</span>)</h3>
+            <canvas id="scatterCanvas" width="540" height="280"></canvas>
+          </div>
+          <div>
+            <h3 style="font-size:1rem; margin-bottom:0.5rem;">Elbow Inertia Curve (k = 1 to 10)</h3>
+            <canvas id="elbowCanvas" width="540" height="280"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Sample Cryptocurrency Cluster Assignments</h2>
+      <p class="desc">First 10 coins from <code>crypto_market_data.csv</code> showing scaled 24h/7d momentum, first two principal components, and predicted cluster labels.</p>
+      <div class="card" style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>coin_id</th>
+              <th>24h Change (%)</th>
+              <th>7d Change (%)</th>
+              <th>PC1</th>
+              <th>PC2</th>
+              <th>Original Cluster</th>
+              <th>PCA Cluster</th>
+            </tr>
+          </thead>
+          <tbody id="coins-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      Crypto Clustering &amp; PCA Analysis • Built by <strong>Parastoo Azimi</strong>
+    </div>
+  </footer>
+
+  <script>
+    const sampleCoins = [
+      { id: "bitcoin",        c24: 1.08388,  c7: 7.60278,  pc1: -0.600667, pc2: 0.842760,  clOrig: 2, clPca: 2 },
+      { id: "ethereum",       c24: 0.22392,  c7: 10.38134, pc1: -0.458261, pc2: 0.458466,  clOrig: 2, clPca: 2 },
+      { id: "tether",         c24: -0.21173, c7: 0.04935,  pc1: -0.433070, pc2: -0.168126, clOrig: 0, clPca: 0 },
+      { id: "ripple",         c24: -0.37819, c7: -0.60926, pc1: -0.471835, pc2: -0.222660, clOrig: 0, clPca: 0 },
+      { id: "bitcoin-cash",   c24: 2.90585,  c7: 17.09717, pc1: -1.157800, pc2: 2.041209,  clOrig: 2, clPca: 2 },
+      { id: "binancecoin",    c24: 2.10423,  c7: 12.85511, pc1: -0.516534, pc2: 1.388377,  clOrig: 2, clPca: 2 },
+      { id: "chainlink",      c24: -0.23935, c7: 20.69459, pc1: -0.450711, pc2: 0.517699,  clOrig: 2, clPca: 2 },
+      { id: "cardano",        c24: 0.00322,  c7: 13.99302, pc1: -0.345600, pc2: 0.729439,  clOrig: 2, clPca: 2 },
+      { id: "litecoin",       c24: -0.06341, c7: 6.60221,  pc1: -0.649468, pc2: 0.432165,  clOrig: 2, clPca: 2 },
+      { id: "bitcoin-cash-sv",c24: 0.92530,  c7: 3.29641,  pc1: -0.759014, pc2: -0.201200, clOrig: 0, clPca: 0 }
+    ];
+
+    const elbowPts = [287.0, 195.8, 123.2, 79.0, 63.9, 52.4, 43.8, 36.5, 30.2, 25.1];
+    let viewSpace = "both";
+    let clusterFilter = "all";
+
+    function setSpace(sp, btn) {
+      viewSpace = sp;
+      document.querySelectorAll('[data-space]').forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const titles = { both: "PC1 vs. PC2 & 24h vs. 7d", orig: "24h vs. 7d Price Change (%)", pca: "Principal Components (PC1 vs. PC2)" };
+      document.getElementById("scatter-title").textContent = titles[sp];
+      renderAll();
+    }
+
+    function setCluster(cl, btn) {
+      clusterFilter = cl;
+      document.querySelectorAll('[data-cl]').forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderAll();
+    }
+
+    function filteredCoins() {
+      if (clusterFilter === "all") return sampleCoins;
+      return sampleCoins.filter(c => String(c.clPca) === clusterFilter);
+    }
+
+    function drawScatter() {
+      const canvas = document.getElementById("scatterCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const coins = filteredCoins();
+      const usePca = viewSpace === "pca" || viewSpace === "both";
+      const xs = coins.map(c => usePca ? c.pc1 : c.c24);
+      const ys = coins.map(c => usePca ? c.pc2 : c.c7);
+      const minX = Math.min(...xs) - 0.3, maxX = Math.max(...xs) + 0.3;
+      const minY = Math.min(...ys) - 0.5, maxY = Math.max(...ys) + 0.5;
+      const palette = { 0: "#22d3ee", 1: "#f59e0b", 2: "#8b5cf6", 3: "#10b981" };
+
+      coins.forEach(c => {
+        const xv = usePca ? c.pc1 : c.c24;
+        const yv = usePca ? c.pc2 : c.c7;
+        const px = 45 + ((xv - minX) / (maxX - minX || 1)) * (w - 90);
+        const py = (h - 32) - ((yv - minY) / (maxY - minY || 1)) * (h - 60);
+
+        ctx.beginPath();
+        ctx.arc(px, py, 7, 0, Math.PI * 2);
+        ctx.fillStyle = palette[c.clPca] || "#22d3ee";
+        ctx.fill();
+
+        ctx.fillStyle = "#f3f5ff";
+        ctx.font = "11px sans-serif";
+        ctx.fillText(c.id, px + 9, py + 4);
+      });
+    }
+
+    function drawElbow() {
+      const canvas = document.getElementById("elbowCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { top: 24, right: 24, bottom: 34, left: 48 };
+      const maxI = Math.max(...elbowPts) * 1.05;
+
+      ctx.strokeStyle = "#8b5cf6";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      elbowPts.forEach((val, i) => {
+        const x = pad.left + ((w - pad.left - pad.right) * i) / (elbowPts.length - 1);
+        const y = pad.top + ((maxI - val) / maxI) * (h - pad.top - pad.bottom);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        ctx.fillStyle = i === 3 ? "#f59e0b" : "#9aa5ce";
+        ctx.font = "11px sans-serif";
+        ctx.fillText("k=" + (i + 1), x - 10, h - 10);
+      });
+      ctx.stroke();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("coins-tbody");
+      tbody.innerHTML = filteredCoins().map(c => `
+        <tr>
+          <td><strong>${c.id}</strong></td>
+          <td>${c.c24.toFixed(2)}%</td>
+          <td>${c.c7.toFixed(2)}%</td>
+          <td>${c.pc1.toFixed(3)}</td>
+          <td>${c.pc2.toFixed(3)}</td>
+          <td><span class="badge">Cluster ${c.clOrig}</span></td>
+          <td><span class="badge">Cluster ${c.clPca}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderAll() {
+      drawScatter();
+      drawElbow();
+      renderTable();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
