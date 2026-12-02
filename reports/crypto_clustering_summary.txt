@@ -1,0 +1,8 @@
+MODULE 10 — CRYPTO CLUSTERING & PCA SUMMARY
+=============================================
+Dataset                     : crypto_market_data.csv (41 cryptocurrencies, 7 price-change columns)
+Preprocessing               : StandardScaler normalized features indexed by coin_id
+Optimal k (Original Data)   : k = 4 (via Elbow method over k = 1..10)
+PCA Components (n=3)        : Explained variance ratios [0.3720, 0.3470, 0.1760] -> ~89.5% total explained variance
+Optimal k (PCA Data)        : k = 4 (same optimal cluster count as original scaled features)
+Key Takeaway                : Reducing from 7 scaled features to 3 principal components preserves ~89.5% variance and produces four distinct clusters comparable to the original feature space.
