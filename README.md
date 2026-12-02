@@ -10,7 +10,7 @@
 
 ---
 
-## 💡 What This Project Does (In Plain English)
+## 💡 What This Project Does 
 
 Imagine looking at **41 different cryptocurrencies** and trying to figure out which ones move alike—some are steady, some jump fast in a week, and others soar over a whole year. Instead of guessing by hand, I built a Python tool and live web dashboard that automatically sorts coins into **4 clear groups** based on how their prices changed over time (`24 hours` up to `1 year`).
 
@@ -41,4 +41,25 @@ Imagine looking at **41 different cryptocurrencies** and trying to figure out wh
 
 | What We Checked | Result | Why It Matters |
 | :--- | :--- | :--- |
-|
+| 🪙 **Coins Analyzed** | **41 Cryptocurrencies** | Covers major coins (`Bitcoin`, `Ethereum`, `Tether`, `Cardano`, etc.) |
+| 🎯 **Best Number of Groups** | **4 Clusters (`k = 4`)** | Cleanly separates stable coins, steady growers, and high-volatility movers |
+| 🗜️ **Information Kept After PCA** | **~89.5% Variance** | Keeps nearly all key patterns using fewer than half the columns |
+| ✅ **Before vs. After Compression** | **Same 4 Groups** | Proves we can simplify the data without losing accuracy |
+
+---
+
+## 🗂️ Project Structure
+
+```text
+crypto_clustering_analysis/
+├── 📂 .github/
+│   └── 📂 workflows/
+│       └── ⚙️ static.yml                      # Auto-publishes the website when files update
+├── 📂 data/
+│   └── 📂 raw/
+│       └── 📊 crypto_market_data.csv          # Price-change data for 41 cryptocurrencies
+├── 📂 reports/
+│   └── 📄 crypto_clustering_summary.txt       # Short text summary of the findings
+├── 📓 crypto_investments.ipynb                # Python notebook with charts & clustering code
+├── 🌐 index.html                              # Interactive web dashboard
+└── 📖 README.md                               # Project guide & live website link
